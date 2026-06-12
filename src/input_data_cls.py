@@ -92,7 +92,7 @@ class ALCParameters:
             Recommended range is [0.25, 0.5], must be in (0, 1).
         tol_outer: ALC outer loop tolerance
         tol_inner: ALC inner loop tolerance
-        use_admm: Indicator for whether ADMM scheme(skips inner loop) is used.
+        skip_inner_loop: Indicator for whether ADMM scheme(skips inner loop) is used.
         update_initial_weight: Indicator for whether weight is updated after the 1st iteration.
         initial_weight_coefficient: Coefficient for initial weight update
             Update itself is optional.
@@ -112,7 +112,7 @@ class ALCParameters:
     weight_update_fraction: float = 0.25
     tol_outer: float = 1e-5
     tol_inner: float = 1e-7
-    use_admm: bool = False
+    skip_inner_loop: bool = False
     update_initial_weight: bool = False
     initial_weight_coefficient: float = 0.01
     inner_loop_verbose: bool = False

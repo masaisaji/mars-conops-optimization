@@ -1,10 +1,10 @@
-from src.input_data_cls import (
+from input_data_cls import (
     MissionParameters,
     ALCParameters,
     SolverParameters,
     InitialGuessDef,
 )
-from src.conops_opt_cls import DropTankConOpsOpt
+from conops_opt_cls import DropTankConOpsOpt
 import numpy as np
 
 delta_v_list = [1039, 1267, 4185, 1429, 1908, 685, 685, 989]
@@ -26,7 +26,7 @@ alc_params = ALCParameters(
     weight_update_fraction=0.25,
     tol_outer=1e-6,
     tol_inner=1e-5,
-    use_admm=False,
+    skip_inner_loop=False,
     update_initial_weight=True,
     inner_loop_verbose=False,
     outer_loop_verbose=False,

@@ -166,22 +166,22 @@ class DropTankConOpsMIP:
         self._mode = mode
 
     @property
-    def target_shared_vars(self) -> np.ndarray:
+    def local_shared_var_target(self) -> np.ndarray:
         """Target shared variables for ALC subproblem"""
-        return self._target_shared_vars
+        return self._local_shared_var_target
 
-    @target_shared_vars.setter
-    def target_shared_vars(self, target_shared_vars: np.ndarray) -> None:
-        if not isinstance(target_shared_vars, np.ndarray):
+    @local_shared_var_target.setter
+    def local_shared_var_target(self, local_shared_var_target: np.ndarray) -> None:
+        if not isinstance(local_shared_var_target, np.ndarray):
             raise ValueError("target shared variables is not a numpy array")
-        if target_shared_vars.shape != (self.dim_shared_var,):
+        if local_shared_var_target.shape != (self.dim_shared_var,):
             raise ValueError(
                 """
                 Target shared variables has invalid shape for subproblem 0
                 Expected ({},) received {}
-                """.format(self.dim_shared_var, target_shared_vars.shape)
+                """.format(self.dim_shared_var, local_shared_var_target.shape)
             )
-        self._target_shared_vars = target_shared_vars
+        self._local_shared_var_target = local_shared_var_target
 
     @property
     def lagrange_est(self) -> np.ndarray:
@@ -436,22 +436,22 @@ class DropTankConOpsMIP:
             if idx == self.shared_var_dict["tank capacity"]:
                 return (
                     model.discrepancy[idx]
-                    == self.target_shared_vars[idx] - model.m_tank_cap
+                    == self.local_shared_var_target[idx] - model.m_tank_cap
                 )
             elif idx == self.shared_var_dict["tank dry mass"]:
                 return (
                     model.discrepancy[idx]
-                    == self.target_shared_vars[idx] - model.m_tank_dry
+                    == self.local_shared_var_target[idx] - model.m_tank_dry
                 )
             elif idx == self.shared_var_dict["sc structural mass"]:
                 return (
                     model.discrepancy[idx]
-                    == self.target_shared_vars[idx] - model.m_sc_str
+                    == self.local_shared_var_target[idx] - model.m_sc_str
                 )
             elif idx == self.shared_var_dict["total propellant mass"]:
                 return (
                     model.discrepancy[idx]
-                    == self.target_shared_vars[idx] - model.total_prop_mass
+                    == self.local_shared_var_target[idx] - model.total_prop_mass
                 )
 
         model.shared_var_const = Constraint(
@@ -618,11 +618,11 @@ class DropTankConOpsMIP:
 
     def solve_MIP_subproblem(
         self,
-        target_shared_var: np.ndarray,
+        local_shared_var_target: np.ndarray,
         lagrange_est: np.ndarray,
         penalty_weight: np.ndarray,
         local_var_idx: list[int],
-        aux_shared_var_idx: list[int],
+        local_shared_var_idx: list[int],
         args: None,
         initial_guess=None,
         verbose: bool = False,
@@ -631,18 +631,18 @@ class DropTankConOpsMIP:
 
         Shared varaibles are tank prop. capacity and tank dry mass.
         Args:
-            target_shared_vars: Target shared variables
+            local_shared_var_target: Target shared variables
             lagrange_est: Lagrange multiplier estimate
             penalty_weight: Penalty weight
             local_var_idx_list: List of local variable indices (not used)
-            aux_shard_var_idx_list: List of auxiliary shared variable indices (not used)
+            local_shard_var_idx_list: List of local shared variable indices (not used)
             args: Additional arguments (optional)
         Returns:
             Tuple containing:
                 obj (float): Objective function value
                 m_tank_cap, m_tank_dry (np.ndarray): Tank capacity and dry mass
         """
-        self.target_shared_vars = target_shared_var
+        self.local_shared_var_target = local_shared_var_target
         self.lagrange_est = lagrange_est
         self.penalty_weight = penalty_weight
         self.mode = "subproblem"

@@ -42,7 +42,7 @@ def main():
         weight_update_fraction=0.25,
         tol_outer=1e-6,
         tol_inner=1e-5,
-        use_admm=False,
+        skip_inner_loop=False,
         update_initial_weight=True,
         inner_loop_verbose=False,
         outer_loop_verbose=False,

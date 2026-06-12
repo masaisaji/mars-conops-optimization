@@ -7,22 +7,13 @@ from input_data_cls import (
 )
 from datetime import datetime
 from pandas import DataFrame
-import sys
+from alcoord import InnerLoop, OuterLoop, DimensionConverter
+from subproblems.drop_tank_conops_MIP import DropTankConOpsMIP
+from subproblems.tank_sizing_NLP import solve_tank_sizing_NLP
+from subproblems.sc_str_mass_est_NLP import solve_sc_str_sizing_NLP
 import numpy as np
 import time
 import warnings
-
-try:
-    from lib.alc.alc import InnerLoop, OuterLoop, DimensionConverter
-    from subproblems.drop_tank_conops_MIP import DropTankConOpsMIP
-    from subproblems.tank_sizing_NLP import solve_tank_sizing_NLP
-    from subproblems.sc_str_mass_est_NLP import solve_sc_str_sizing_NLP
-except (ModuleNotFoundError, ImportError):
-    sys.path.append("..")
-    from lib.alc.alc import InnerLoop, OuterLoop, DimensionConverter
-    from src.subproblems.drop_tank_conops_MIP import DropTankConOpsMIP
-    from src.subproblems.tank_sizing_NLP import solve_tank_sizing_NLP
-    from src.subproblems.sc_str_mass_est_NLP import solve_sc_str_sizing_NLP
 
 
 class DropTankConOpsOpt:
@@ -177,13 +168,12 @@ class DropTankConOpsOpt:
             initial_guess=initial_guess,
             tol_inner=self.alc_params.tol_inner,
             prioritized_var=prioritized_var,
-            use_admm=self.alc_params.use_admm,
+            skip_inner_loop=self.alc_params.skip_inner_loop,
             verbose=self.alc_params.inner_loop_verbose,
         )
 
         outer_loop = OuterLoop(
             inner_loop=inner_loop,
-            dc=dim_conv,
             initial_weight=self.alc_params.initial_weight,
             weight_update_coefficient=self.alc_params.weight_update_coefficient,
             weight_update_fraction=self.alc_params.weight_update_fraction,

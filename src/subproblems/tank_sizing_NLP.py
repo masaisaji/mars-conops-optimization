@@ -20,11 +20,11 @@ except (ModuleNotFoundError, ImportError):
 
 
 def solve_tank_sizing_NLP(
-    target_shared_var: np.ndarray,
+    local_shared_var_target: np.ndarray,
     lagrange_est: np.ndarray,
     penalty_weight: np.ndarray,
     local_var_idx: list[int],
-    aux_shared_var_idx: list[int],  # global
+    local_shared_var_idx: list[int],  # global
     args,
     initial_guess=None,
 ):
@@ -41,13 +41,13 @@ def solve_tank_sizing_NLP(
     m.tank_prop_cap = Var(
         bounds=args["tank cap bounds"],
         initialize=initial_guess[
-            aux_shared_var_idx.index(input.shard_var_dict["tank capacity"])
+            local_shared_var_idx.index(input.shard_var_dict["tank capacity"])
         ],
     )
     m.tank_dry_mass = Var(
         bounds=args["tank dry mass bounds"],
         initialize=initial_guess[
-            aux_shared_var_idx.index(input.shard_var_dict["tank dry mass"])
+            local_shared_var_idx.index(input.shard_var_dict["tank dry mass"])
         ],
     )
 
@@ -63,9 +63,9 @@ def solve_tank_sizing_NLP(
     for id in range(len(local_var_idx)):
         var_name: str = input.alc.shared_var_names[local_var_idx[id]]
         if var_name == "tank capacity":
-            consis_vio = target_shared_var[id] - m.tank_prop_cap
+            consis_vio = local_shared_var_target[id] - m.tank_prop_cap
         elif var_name == "tank dry mass":
-            consis_vio = target_shared_var[id] - m.tank_dry_mass
+            consis_vio = local_shared_var_target[id] - m.tank_dry_mass
         else:
             raise ValueError("Unknown variable type in tank sizing NLP: ", var_name)
         penalty_term += (

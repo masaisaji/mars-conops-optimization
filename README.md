@@ -7,11 +7,11 @@ While this public repository is maintained by [Masafumi Isaji](https://github.co
 
 ## Prerequisites
 
-To build the environment and use the code in this repository, you will need to have the following installed:
+To run the code in this repository, you will need to have the following installed:
 
+- optimization solvers of your choice. Depending on your usage, you might need multiple types of solvers installed (e.g., a MIP solver such as [Gurobi](https://support.gurobi.com/hc/en-us/articles/14799677517585-Getting-Started-with-Gurobi-Optimizer), [BARON](https://www.minlp.com/baron-downloads), [CPLEX](https://www.ibm.com/docs/en/icos/22.1.2?topic=cplex-installing), and a NLP solver like [IPOPT](https://coin-or.github.io/Ipopt/INSTALL.html))
 - [`poetry`](https://python-poetry.org/docs/#installing-with-the-official-installer) for dependency management
 - anaconda/miniconda (optional, for managing Python environments)
-- optimization solvers of your choice. Depending on your usage, you might need multiple types of solvers installed (e.g., a MIP solver such as [Gurobi](https://support.gurobi.com/hc/en-us/articles/14799677517585-Getting-Started-with-Gurobi-Optimizer), [BARON](https://www.minlp.com/baron-downloads), [CPLEX](https://www.ibm.com/docs/en/icos/22.1.2?topic=cplex-installing), and a NLP solver like [IPOPT](https://coin-or.github.io/Ipopt/INSTALL.html))
 
 *Gurobi and IPOPT are used by default*, but the MIP solver can be changed via `mip_solver_name` in `SolverParameters` in `src/run.py`.
 IPOPT is currently the only supported NLP solver.
@@ -26,35 +26,27 @@ conda activate mars-conops
 poetry install
 ```
 
-If `virtualenv` or a similar tool is preferred, create a new virtual environment with python 3.11 and run `poetry install`.
-This repository also includes [alcoord](https://github.com/masaisaji/alcoord), an open-source codebase developed independently of this project, as a submodule (no separate installation is needed).
+If `virtualenv` or a similar tool is preferred, create a new virtual environment with Python 3.11 and run `poetry install`.
 
 ## Testing
 
-Run tests to ensure that the package works correctly after installation:
+Run tests to ensure that the code works correctly after installation:
 
 ```sh
 pytest
 ```
 
-Note that the test suit include both unit and integration/end-to-end tests, and actual optimization problems are solved.
+Note that the test suite includes both unit and integration/end-to-end tests, and actual optimization problems are solved.
 If a MILP/MIQP solver other than Gurobi is used, please make sure to change the `mip_solver_name` argument in `tests/test_base_case.py` and `tests/test_global_solve.py`.
-
-### (Optional) Legacy Version for Linux
-
-On Linux, a legacy version lets you use `pygmo` and its compatible solvers (e.g., SNOPT) for continuous nonlinear programming (NLP) subproblems.
-To install the dependency for this legacy version, run the `poetry` and `pytest` commands with `-E legacy` flag: `poetry install -E legacy` and `pytest -m legacy`.
-This legacy version is unsupported on other platforms.
 
 # Quick Start
 
 1. (When using it for the first time) Set up the ``mars-conops`` environment by installing the required dependencies.
-2. Activate ``mars-conops`` environment, move to `src` directory, and run ``run.py`` (after changing any parameters in it as needed) by running the following commands. The results will be printed in the terminal.
+2. Activate ``mars-conops`` environment and run ``run.py`` after changing any parameters in it as needed. The results will be printed in the terminal.
 
 ```sh
 conda activate mars-conops
-cd src
-python run.py
+python src/run.py
 ```
 
 # Cite this work

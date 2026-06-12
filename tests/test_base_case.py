@@ -1,10 +1,10 @@
-from src.input_data_cls import (
+from input_data_cls import (
     MissionParameters,
     ALCParameters,
     SolverParameters,
     InitialGuessDef,
 )
-from src.conops_opt_cls import DropTankConOpsOpt
+from conops_opt_cls import DropTankConOpsOpt
 import numpy as np
 
 mis_params = MissionParameters(
@@ -24,7 +24,7 @@ alc_params = ALCParameters(
     weight_update_fraction=0.25,
     tol_outer=1e-5,
     tol_inner=1e-7,
-    use_admm=False,
+    skip_inner_loop=False,
     update_initial_weight=False,
     shared_var_names=["tank capacity", "tank dry mass"],
 )

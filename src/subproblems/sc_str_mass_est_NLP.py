@@ -20,11 +20,11 @@ except (ModuleNotFoundError, ImportError):
 
 
 def solve_sc_str_sizing_NLP(
-    target_shared_var: np.ndarray,
+    local_shared_var_target: np.ndarray,
     lagrange_est: np.ndarray,
     penalty_weight: np.ndarray,
     local_var_idx: list[int],
-    aux_shared_var_idx: list[int],
+    local_shared_var_idx: list[int],
     args,
     initial_guess=None,
 ):
@@ -42,13 +42,13 @@ def solve_sc_str_sizing_NLP(
         bounds=(0, 35000),
         domain=NonNegativeReals,
         initialize=initial_guess[
-            aux_shared_var_idx.index(input.shard_var_dict["sc structural mass"])
+            local_shared_var_idx.index(input.shard_var_dict["sc structural mass"])
         ],
     )
     m.tot_prop_mass = Var(
         bounds=args["tot prop mass bounds"],
         initialize=initial_guess[
-            aux_shared_var_idx.index(input.shard_var_dict["total propellant mass"])
+            local_shared_var_idx.index(input.shard_var_dict["total propellant mass"])
         ],
     )
 
@@ -63,9 +63,9 @@ def solve_sc_str_sizing_NLP(
     for id in range(len(local_var_idx)):
         var_name: str = input.alc.shared_var_names[local_var_idx[id]]
         if var_name == "sc structural mass":
-            consis_vio = target_shared_var[id] - m.sc_str_mass
+            consis_vio = local_shared_var_target[id] - m.sc_str_mass
         elif var_name == "total propellant mass":
-            consis_vio = target_shared_var[id] - m.tot_prop_mass
+            consis_vio = local_shared_var_target[id] - m.tot_prop_mass
         else:
             raise ValueError("Unknown variable type in SC sizing NLP: ", var_name)
         penalty_term += (
